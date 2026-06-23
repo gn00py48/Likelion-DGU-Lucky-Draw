@@ -14,14 +14,18 @@ const FLASH_DURATION_MS = 650;
 
 const BACKGROUND_SETS: BackgroundSet[] = [
   {
-    ready: '/background.png',
-    complete: '/background_complete.png',
+    ready: '/background.webp',
+    complete: '/background_complete.webp',
   },
   {
-    ready: '/backgroung_ver2.png',
-    complete: '/backgroung_ver2_complete.png',
+    ready: '/backgroung_ver2.webp',
+    complete: '/backgroung_ver2_complete.webp',
   },
 ];
+
+const BACKGROUND_IMAGES = Array.from(
+  new Set(BACKGROUND_SETS.flatMap(({ ready, complete }) => [ready, complete])),
+);
 
 function parseParticipants(text: string) {
   return text
@@ -49,12 +53,46 @@ function pickCryptoRandomIndex(length: number) {
   return randomValue % length;
 }
 
+function preloadImage(src: string) {
+  return new Promise<void>((resolve) => {
+    const image = new Image();
+
+    image.onload = () => resolve();
+    image.onerror = () => resolve();
+    image.src = src;
+  });
+}
+
 export default function App() {
   const [participants, setParticipants] = useState<string[]>([]);
   const [drawState, setDrawState] = useState<DrawState>('ready');
   const [backgroundIndex, setBackgroundIndex] = useState(0);
+  const [loadedImageCount, setLoadedImageCount] = useState(0);
+  const [areImagesReady, setAreImagesReady] = useState(false);
   const [winner, setWinner] = useState('');
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    let isMounted = true;
+
+    Promise.all(
+      BACKGROUND_IMAGES.map((src) =>
+        preloadImage(src).then(() => {
+          if (isMounted) {
+            setLoadedImageCount((currentCount) => currentCount + 1);
+          }
+        }),
+      ),
+    ).then(() => {
+      if (isMounted) {
+        setAreImagesReady(true);
+      }
+    });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   useEffect(() => {
     fetch(PARTICIPANTS_FILE)
@@ -92,6 +130,8 @@ export default function App() {
     return `${participants.length}명 참여`;
   }, [participants.length]);
 
+  const loadingProgress = Math.round((loadedImageCount / BACKGROUND_IMAGES.length) * 100);
+
   const backgroundImage =
     drawState === 'winner'
       ? BACKGROUND_SETS[backgroundIndex].complete
@@ -127,6 +167,20 @@ export default function App() {
   }, []);
 
   const isBusy = drawState === 'drawing' || drawState === 'flashing';
+
+  if (!areImagesReady) {
+    return (
+      <main className="loading-shell" aria-live="polite">
+        <div className="loading-panel">
+          <p className="loading-label">Likelion DGU Lucky Draw</p>
+          <div className="loading-bar" aria-label="이미지 로딩 진행률">
+            <span style={{ width: `${loadingProgress}%` }} />
+          </div>
+          <p className="loading-percent">{loadingProgress}%</p>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="app-shell" style={shellStyle}>

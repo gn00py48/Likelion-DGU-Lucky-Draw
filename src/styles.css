@@ -6,7 +6,7 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --background-image: url("/background.png");
+  --background-image: url("/background.webp");
 }
 
 * {
@@ -21,6 +21,59 @@ body {
 
 button {
   font: inherit;
+}
+
+.loading-shell {
+  align-items: center;
+  background:
+    radial-gradient(circle at 50% 28%, rgba(255, 216, 74, 0.24), transparent 28%),
+    linear-gradient(135deg, #101820, #182d3a 48%, #0b0f14);
+  display: flex;
+  min-height: 100vh;
+  justify-content: center;
+  padding: 24px;
+}
+
+.loading-panel {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  width: min(100%, 360px);
+}
+
+.loading-label,
+.loading-percent {
+  margin: 0;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.36);
+}
+
+.loading-label {
+  color: #f8fafc;
+  font-size: 1rem;
+  font-weight: 900;
+}
+
+.loading-percent {
+  color: rgba(248, 250, 252, 0.8);
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.loading-bar {
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  height: 12px;
+  overflow: hidden;
+  width: 100%;
+}
+
+.loading-bar span {
+  background: linear-gradient(90deg, #f9d84a, #ffffff);
+  border-radius: inherit;
+  display: block;
+  height: 100%;
+  transition: width 180ms ease;
 }
 
 .app-shell {
